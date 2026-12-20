@@ -233,7 +233,7 @@
         /* Videos Section */
         .video-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 1.5rem;
         }
 
@@ -241,28 +241,49 @@
             display: flex;
             flex-direction: column;
             gap: 0.75rem;
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
         }
 
         .video-embed {
             position: relative;
             width: 100%;
-            aspect-ratio: 5/2;
-            border-radius: 10px;
+            aspect-ratio: 16/9;
+            border-radius: 16px;
             overflow: hidden;
-            background: var(--bg-color);
+            background: #000;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
         }
 
-        .video-embed iframe {
+        .video-embed video {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
-            border: none;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .video-badge {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            pointer-events: none;
         }
 
         .video-title {
-            font-size: 0.95rem;
-            font-weight: 600;
+            font-size: 1.05rem;
+            font-weight: 700;
             color: var(--text-primary);
         }
 
@@ -435,36 +456,31 @@
         <!-- Videos Section -->
         <section id="videos">
             <h2 class="section-title">Current/Past work</h2>
-            <!-- <p class="section-subtitle">Selected experiments and demonstrations</p> -->
 
             <div class="video-grid">
                 <div class="video-card">
                     <div class="video-embed">
-                        <iframe src="https://youtube.com/embed/TZa3skKM9Fs" allowfullscreen></iframe>
+                        <video class="autoplay-video" autoplay muted loop playsinline
+                               preload="metadata" poster="videos/wall-jump-poster.jpg"
+                               aria-label="Thruster-assisted wall jump">
+                            <source src="videos/wall-jump.mp4" type="video/mp4">
+                        </video>
+                        <span class="video-badge">WALL JUMP</span>
                     </div>
-                    <p class="video-title">Model-free RL-based thrust-assisted walking</p>
-                    <!-- <p class="video-caption">Short description or venue</p> -->
+                    <p class="video-title">Thruster-Assisted Wall Jump</p>
+                    <p class="video-caption">Dynamic wall-jumping with posture manipulation and model predictive control — Humanoids 2024</p>
                 </div>
                 <div class="video-card">
                     <div class="video-embed">
-                        <iframe src="https://youtube.com/embed/njTm-KAUt5g" allowfullscreen></iframe>
+                        <video class="autoplay-video" autoplay muted loop playsinline
+                               preload="metadata" poster="videos/qp-mpc-trotting-poster.jpg"
+                               aria-label="Bio-inspired thrust-assisted trotting via real-time QP-MPC">
+                            <source src="videos/qp-mpc-trotting.mp4" type="video/mp4">
+                        </video>
+                        <span class="video-badge">QP-MPC TROTTING</span>
                     </div>
-                    <p class="video-title">MPC-based thruster-assisted trotting</p>
-                    <!-- <p class="video-caption">Short description or venue</p> -->
-                </div>
-                <div class="video-card">
-                    <div class="video-embed">
-                        <iframe src="https://youtube.com/embed/4-FkoXM8fkQ" allowfullscreen></iframe>
-                    </div>
-                    <p class="video-title">Model-based hopping on uneven terrain</p>
-                    <!-- <p class="video-caption">Short description or venue</p> -->
-                </div>
-                <div class="video-card">
-                    <div class="video-embed">
-                        <iframe src="https://youtube.com/embed/9pRSCNf_Tuk" allowfullscreen></iframe>
-                    </div>
-                    <p class="video-title">Locomotion on Surfaces Where Friction Cone is an Active Constraint and Not Geometric</p>
-                    <!-- <p class="video-caption">Short description or venue</p> -->
+                    <p class="video-title">Bio-inspired Thrust-Assisted Trotting via Real-Time QP-MPC</p>
+                    <p class="video-caption">First-author work on a legged-aerial robot — IROS 2026</p>
                 </div>
             </div>
         </section>
@@ -565,6 +581,36 @@
                 }
             });
         });
+    </script>
+    <script>
+    // Autoplay only while visible; honor reduced-motion / Data Saver; click toggles.
+    (function () {
+        var videos = document.querySelectorAll('video.autoplay-video');
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var saveData = navigator.connection && navigator.connection.saveData;
+        videos.forEach(function (video) {
+            video.addEventListener('click', function () {
+                if (video.paused) { video.play(); } else { video.pause(); }
+            });
+            if (reduceMotion || saveData) {
+                video.removeAttribute('autoplay');
+                video.controls = true;
+                video.pause();
+            }
+        });
+        if (reduceMotion || saveData || !('IntersectionObserver' in window)) return;
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    var p = entry.target.play();
+                    if (p) p.catch(function () {});
+                } else {
+                    entry.target.pause();
+                }
+            });
+        }, { threshold: 0.25 });
+        videos.forEach(function (video) { observer.observe(video); });
+    })();
     </script>
 </body>
 </html>
