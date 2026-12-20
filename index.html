@@ -461,19 +461,19 @@
                 <div class="video-card">
                     <div class="video-embed">
                         <video class="autoplay-video" autoplay muted loop playsinline
-                               preload="metadata" poster="publication_data/Website-video/wall-jump-poster.jpg"
+                               preload="auto" poster="publication_data/Website-video/wall-jump-poster.jpg"
                                aria-label="Thruster-assisted wall jump">
                             <source src="publication_data/Website-video/wall-jump.mp4" type="video/mp4">
                         </video>
                         <span class="video-badge">WALL JUMP</span>
                     </div>
                     <p class="video-title">Thruster-Assisted Wall Jump</p>
-                    <p class="video-caption">Dynamic wall-jumping with posture manipulation and model predictive control — Humanoids 2024</p>
+                    <p class="video-caption">Locomotion on surfaces where the friction cone is an active constraint — Mechatronics journal, 2026</p>
                 </div>
                 <div class="video-card">
                     <div class="video-embed">
                         <video class="autoplay-video" autoplay muted loop playsinline
-                               preload="metadata" poster="publication_data/Website-video/qp-mpc-trotting-poster.jpg"
+                               preload="auto" poster="publication_data/Website-video/qp-mpc-trotting-poster.jpg"
                                aria-label="Bio-inspired thrust-assisted trotting via real-time QP-MPC">
                             <source src="publication_data/Website-video/qp-mpc-trotting.mp4" type="video/mp4">
                         </video>
@@ -589,6 +589,8 @@
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var saveData = navigator.connection && navigator.connection.saveData;
         videos.forEach(function (video) {
+            video.muted = true;
+            video.addEventListener('canplay', function () { var p = video.play(); if (p) p.catch(function () {}); });
             video.addEventListener('click', function () {
                 if (video.paused) { video.play(); } else { video.pause(); }
             });
@@ -608,7 +610,7 @@
                     entry.target.pause();
                 }
             });
-        }, { threshold: 0.25 });
+        }, { threshold: 0.1 });
         videos.forEach(function (video) { observer.observe(video); });
     })();
     </script>
